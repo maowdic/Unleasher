@@ -29,7 +29,7 @@ class Launcher:
                 self.SilentLaunch(command)
 
     def CheckIfZapretIsRunning(self) -> bool:
-        return "winws.exe" in check_output("tasklist", text=True, creationflags=0x08000000).lower()
+        return "winws2.exe" in check_output("tasklist", text=True, creationflags=0x08000000).lower()
 
     def ChangeAutoloaderStatus(self, activate: bool) -> None:
         self.SilentLaunch(["schtasks", "/Create", "/TN", self.__TASKNAME, "/TR", self.__LAUNCHER_PATH, "/SC", "ONLOGON", "/RL", "HIGHEST", "/RU", "SYSTEM", "/F"]

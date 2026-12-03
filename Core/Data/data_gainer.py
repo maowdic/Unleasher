@@ -1,4 +1,3 @@
-from json import loads
 from requests import get
 from os.path import abspath
 from Core.Data.data_manager import DataManager
@@ -7,11 +6,14 @@ from Core.Launcher.zapret_launcher import Launcher
 class DataGainer:
     def __init__(self) -> None:
         self.__data_manager: DataManager = DataManager()
+        self.__lua_path: str = abspath(f"{self.__data_manager.UNPACKED_FOLDER_PATH}zapret\\lua") + "\\"
         self.__DATA_TABLE: dict[str, str] = {
             "%BIN%" : abspath(f"{self.__data_manager.UNPACKED_FOLDER_PATH}zapret\\executable") + "\\",
             "%LISTS%" : abspath(f"{self.__data_manager.UNPACKED_FOLDER_PATH}zapret\\lists") + "\\",
+            "%LUA%": self.__lua_path,
             "%GameFilterTCP%": "1024-65535",
             "%GameFilterUDP%": "1024-65535",
+            "%YoutubeWSOptions%": f"--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@\"{self.__lua_path}wssize-compensate.lua\" --lua-init=@\"{self.__lua_path}wssize-retry.lua\"",
             " ^\n": "",
             "-user": ""
         }
@@ -35,7 +37,7 @@ class DataGainer:
                 self.__zapret_launcher.ChangeLaunchStatus(False)
 
             with open(f"{self.__data_manager.UNPACKED_FOLDER_PATH}zapret\\zapret_launcher.cmd", "w", encoding="utf-8") as file:
-                file.write(f"chcp 65001 > nul\ncd /d \"{self.__data_manager.UNPACKED_FOLDER_PATH}zapret\\executable\"\nwinws.exe --{" --".join(settings)}")
+                file.write(f"chcp 65001 > nul\ncd /d \"{self.__data_manager.UNPACKED_FOLDER_PATH}zapret\\executable\"\nwinws2.exe --{" --".join(settings)}")
 
             if was_activated:
                 self.__zapret_launcher.ChangeLaunchStatus(True)
@@ -46,7 +48,7 @@ class DataGainer:
     def GetSettings(self) -> list[str]:
         settings_list: list[str] = []
 
-        for i in loads(get("https://api.github.com/repos/Flowseal/zapret-discord-youtube/contents?ref=main").content.decode("utf-8")):
+        for i in get("https://api.github.com/repos/Flowseal/zapret-discord-youtube/contents?ref=main").json():
             setting_name: str = i['name']
             if "general" in setting_name:
                 settings_list.append(setting_name[:-4])
