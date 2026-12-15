@@ -1,4 +1,4 @@
-from subprocess import check_output, DEVNULL, run, Popen
+from subprocess import check_output, DEVNULL, CREATE_NO_WINDOW, run, Popen
 from Core.Data.data_manager import DataManager
 from os.path import abspath
 from sys import executable
@@ -14,7 +14,7 @@ class Launcher:
         function: Any = run if easy_task else Popen
         function(
             command,
-            creationflags=0x08000000,
+            creationflags=CREATE_NO_WINDOW,
             stderr=DEVNULL,
             stdout=DEVNULL
         )
